@@ -5,7 +5,7 @@
 
 typedef struct { lame_global_flags *lame; int channels; } encoder;
 
-JNIEXPORT jlong JNICALL Java_com_latheefshaik_videocompressor_Lame_open(JNIEnv *env, jclass c, jint rate, jint outRate, jint channels, jint kbps) {
+JNIEXPORT jlong JNICALL Java_com_buckylabs_videocompressor_Lame_open(JNIEnv *env, jclass c, jint rate, jint outRate, jint channels, jint kbps) {
     encoder *e = calloc(1, sizeof(encoder));
     if (!e) return 0;
     e->channels = channels;
@@ -28,7 +28,7 @@ JNIEXPORT jlong JNICALL Java_com_latheefshaik_videocompressor_Lame_open(JNIEnv *
 }
 
 /* pcm holds interleaved 16-bit samples. Returns the number of bytes written to out, or a negative error. */
-JNIEXPORT jint JNICALL Java_com_latheefshaik_videocompressor_Lame_encode(JNIEnv *env, jclass c, jlong h, jshortArray pcm, jint frames, jbyteArray out) {
+JNIEXPORT jint JNICALL Java_com_buckylabs_videocompressor_Lame_encode(JNIEnv *env, jclass c, jlong h, jshortArray pcm, jint frames, jbyteArray out) {
     encoder *e = (encoder *) (intptr_t) h;
     if (frames < 0 || (jlong) frames * e->channels > (*env)->GetArrayLength(env, pcm)) return -100;
     jshort *in = (*env)->GetShortArrayElements(env, pcm, NULL);
@@ -44,7 +44,7 @@ JNIEXPORT jint JNICALL Java_com_latheefshaik_videocompressor_Lame_encode(JNIEnv 
     return n;
 }
 
-JNIEXPORT jint JNICALL Java_com_latheefshaik_videocompressor_Lame_flush(JNIEnv *env, jclass c, jlong h, jbyteArray out) {
+JNIEXPORT jint JNICALL Java_com_buckylabs_videocompressor_Lame_flush(JNIEnv *env, jclass c, jlong h, jbyteArray out) {
     encoder *e = (encoder *) (intptr_t) h;
     jbyte *to = (*env)->GetByteArrayElements(env, out, NULL);
     if (!to) return -100;
@@ -54,7 +54,7 @@ JNIEXPORT jint JNICALL Java_com_latheefshaik_videocompressor_Lame_flush(JNIEnv *
 }
 
 /* The finished first frame. Call after flush. */
-JNIEXPORT jint JNICALL Java_com_latheefshaik_videocompressor_Lame_tag(JNIEnv *env, jclass c, jlong h, jbyteArray out) {
+JNIEXPORT jint JNICALL Java_com_buckylabs_videocompressor_Lame_tag(JNIEnv *env, jclass c, jlong h, jbyteArray out) {
     encoder *e = (encoder *) (intptr_t) h;
     jbyte *to = (*env)->GetByteArrayElements(env, out, NULL);
     if (!to) return -100;
@@ -63,7 +63,7 @@ JNIEXPORT jint JNICALL Java_com_latheefshaik_videocompressor_Lame_tag(JNIEnv *en
     return n;
 }
 
-JNIEXPORT void JNICALL Java_com_latheefshaik_videocompressor_Lame_close(JNIEnv *env, jclass c, jlong h) {
+JNIEXPORT void JNICALL Java_com_buckylabs_videocompressor_Lame_close(JNIEnv *env, jclass c, jlong h) {
     encoder *e = (encoder *) (intptr_t) h;
     lame_close(e->lame);
     free(e);
